@@ -63,7 +63,7 @@ Use either of these authentication setups:
 - **API key / Bearer (recommended):** Set the server URL to `https://paychase-gctg.onrender.com/mcp`. Choose **API key** as the sign-in method, paste only the token value from the generated URL (the text after `token=`), and choose **Authorization: Bearer**. Claude adds the `Bearer` prefix.
 - **Token URL:** Paste the complete one-time URL from PayChase, including `?token=...`, and choose **No sign-in** if Claude asks. Do not remove the token query parameter.
 
-Do not choose OAuth; PayChase does not implement OAuth. Click **Add**, then enable PayChase for a conversation using the **+ → Connectors** menu. If Claude cannot connect, check that the URL is exactly the HTTPS `/mcp` endpoint, that the token has not been replaced by generating a newer one, and that Render's service is awake.
+Do not choose OAuth; PayChase does not implement OAuth. Click **Add**, then enable PayChase for a conversation using the **+ > Connectors** menu. If Claude cannot connect, check that the URL is exactly the HTTPS `/mcp` endpoint, that the token has not been replaced by generating a newer one, and that Render's service is awake.
 
 PayChase accepts the token either as the `token` query parameter or as an `Authorization: Bearer` header. The token is stored as a hash by the application.
 
