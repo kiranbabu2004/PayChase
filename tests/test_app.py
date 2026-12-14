@@ -52,6 +52,33 @@ class PayChaseIntegrationTests(unittest.TestCase):
         connection.commit.assert_called_once()
         connection.close.assert_called_once()
 
+    def test_postgres_invoice_insert_adapts_placeholders(self):
+        connection = Mock()
+        connection.execute.return_value.fetchone.return_value = {"id": 42}
+        user_token = paychase.current_user.set(7)
+        try:
+            with patch.object(paychase, "USE_POSTGRES", True), \
+                    patch.object(paychase, "db", return_value=connection), \
+                    patch.object(paychase, "get_inv", return_value={"id": 42}), \
+                    patch.object(paychase, "summary", return_value="invoice"):
+                result = paychase.create_invoice(
+                    "Test Client",
+                    "qa@example.test",
+                    [paychase.Item(description="QA", qty=1, price=1)],
+                    "2027-01-15",
+                )
+        finally:
+            paychase.current_user.reset(user_token)
+
+        statement, parameters = connection.execute.call_args.args
+        self.assertIn("RETURNING id", statement)
+        self.assertIn("%s", statement)
+        self.assertNotIn("?", statement)
+        self.assertEqual(len(parameters), 9)
+        self.assertIn("Draft created.", result)
+        connection.commit.assert_called_once()
+        connection.close.assert_called_once()
+
     def setUp(self):
         paychase.q("DELETE FROM invoices")
         self.assertEqual(self.client.post("/login", data={

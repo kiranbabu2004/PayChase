@@ -102,11 +102,13 @@ def db():
         c.execute("PRAGMA busy_timeout=30000")
     return c
 
+def adapt_sql(sql):
+    return sql.replace("?", "%s") if USE_POSTGRES else sql
+
 def q(sql, args=(), one=False):
     c = db()
     try:
-        statement = sql.replace("?", "%s") if USE_POSTGRES else sql
-        cur = c.execute(statement, args)
+        cur = c.execute(adapt_sql(sql), args)
         if cur.description is None:
             rows = None if one else []
         else:
@@ -360,7 +362,7 @@ def create_invoice(client_name: str, client_email: str, items: list[Item],
     )
     try:
         if USE_POSTGRES:
-            cur = c.execute(insert + " RETURNING id", params)
+            cur = c.execute(adapt_sql(insert) + " RETURNING id", params)
             iid = cur.fetchone()["id"]
         else:
             cur = c.execute(insert, params)
