@@ -45,11 +45,59 @@ Set or confirm the Render environment variables:
 
 ## Connect Claude through MCP
 
-1. Log in to PayChase and choose **Generate MCP connection token** on the dashboard.
-2. Copy the displayed URL immediately; it is shown once, and generating another token invalidates it.
-3. In Claude, add a custom connector using that HTTPS URL. The endpoint is `/mcp`; MCP requests require the token. Treat the URL as a password.
+PayChase exposes a remote MCP server at `https://paychase-gctg.onrender.com/mcp`. It uses MCP Streamable HTTP over HTTPS; the server does not call an AI API. Claude must be able to reach the endpoint over the public internet.
 
-MCP tools: `create_invoice`, `list_invoices`, `update_invoice`, `send_invoice`, and `mark_paid`. MCP-created invoices are scoped to the token's user and appear in that user's dashboard.
+### Create a connection credential
+
+1. Sign in to PayChase at <https://paychase-gctg.onrender.com/login>.
+2. On the invoice dashboard, click **Generate MCP connection token**.
+3. Copy the one-time URL immediately. It contains the token and is not shown again. Generating another token invalidates the previous one.
+4. Treat the URL and token like a password. Do not paste either into chat, screenshots, source code, or a public issue.
+
+### Add the connector in Claude
+
+For an individual Claude account, open **Customize > Connectors > Add custom connector**. For Team or Enterprise, an authorized owner may first need to add a **Custom > Web** connector under **Organization settings > Connectors**. Claude's interface and permissions can vary by plan; see [Anthropic's remote MCP connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+Use either of these authentication setups:
+
+- **API key / Bearer (recommended):** Set the server URL to `https://paychase-gctg.onrender.com/mcp`. Choose **API key** as the sign-in method, paste only the token value from the generated URL (the text after `token=`), and choose **Authorization: Bearer**. Claude adds the `Bearer` prefix.
+- **Token URL:** Paste the complete one-time URL from PayChase, including `?token=...`, and choose **No sign-in** if Claude asks. Do not remove the token query parameter.
+
+Do not choose OAuth; PayChase does not implement OAuth. Click **Add**, then enable PayChase for a conversation using the **+ → Connectors** menu. If Claude cannot connect, check that the URL is exactly the HTTPS `/mcp` endpoint, that the token has not been replaced by generating a newer one, and that Render's service is awake.
+
+PayChase accepts the token either as the `token` query parameter or as an `Authorization: Bearer` header. The token is stored as a hash by the application.
+
+### Test the invoice workflow in Claude
+
+Use test data only. Replace `<invoice_id>` with the numeric ID returned by `create_invoice`. The prompts below are separate; review each tool result and the dashboard before proceeding.
+
+1. **Create a draft invoice**
+
+   > Create a test draft invoice for client "PayChase MCP QA" at `qa-recipient@example.test`. Add one line item: "QA service", quantity 1, price 12.34 USD. Use a future due date in YYYY-MM-DD format and note "Automated MCP test only; no payment requested." Do not send it. Return the invoice ID and dashboard edit link.
+
+2. **List invoices**
+
+   > Use PayChase to list all my invoices. Do not create or change anything. Show the test invoice and its status.
+
+3. **Update the test invoice**
+
+   > Update PayChase invoice `<invoice_id>` by changing its notes to "Updated through the Claude MCP test." Do not send it. Confirm the saved values.
+
+4. **Safely check `send_invoice`**
+
+   > Only run this check after confirming `RESEND_API_KEY` is unset in Render. For the PayChase test invoice `<invoice_id>`, call `send_invoice` and confirm it returns "Email delivery is not configured." Do not send any real email. If you cannot confirm that email delivery is disabled, do not call the tool.
+
+   `send_invoice` sends an actual email when `RESEND_API_KEY` is configured. Never use a real customer's invoice for this check.
+
+5. **Mark the test invoice paid**
+
+   > Mark PayChase test invoice `<invoice_id>` as paid for workflow testing only. This changes the invoice status; do not make or imply an external payment. Confirm the result.
+
+6. **Verify the final state**
+
+   > List my paid PayChase invoices and confirm invoice `<invoice_id>` is present with the updated notes. Do not make any changes.
+
+The five tools are `create_invoice`, `list_invoices`, `update_invoice`, `send_invoice`, and `mark_paid`. Invoices created through the authenticated MCP token belong to that token's user and appear in that user's PayChase dashboard. PayChase does not currently provide an invoice-delete tool.
 
 ## Tests
 
