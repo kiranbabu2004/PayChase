@@ -32,4 +32,4 @@ databases:
   - name: paychase-db
     databaseName: paychase
     user: paychase
-    plan: 0.1c-256mb
+    plan: free

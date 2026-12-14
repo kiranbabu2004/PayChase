@@ -32,7 +32,7 @@ The app does not currently use a versioned migration framework. Back up the data
 
 ## Render deployment
 
-The included `render.yaml` configures a Python web service, a PostgreSQL database, health checks, generated `SECRET_KEY`, `CRON_KEY`, and demo password, and the correct `app:app` start command. Render pricing checked 2026-12-14 lists the `0.1c-256mb` PostgreSQL plan at $6/month. The free web service costs $0 but can sleep after 15 minutes without traffic; Render describes free instances as unsuitable for production. The lowest paid web plan is currently listed at $7/month. Free Postgres expires after 30 days, so it is not configured for this deployment.
+The included `render.yaml` configures a Python web service and PostgreSQL database on Render's free plans, health checks, generated `SECRET_KEY`, `CRON_KEY`, and demo password, and the correct `app:app` start command. This keeps the deployment at $0, but it is suitable only for a demo: the web service sleeps after 15 minutes without traffic, and free Postgres is limited to 1 GB, expires after 30 days, has no backups, and is deleted after a further 14-day grace period unless upgraded. Render can suspend free services if monthly usage limits are exceeded. No paid resources are configured.
 
 Set or confirm the Render environment variables:
 
