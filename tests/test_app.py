@@ -8,7 +8,7 @@ import secrets
 import sqlite3
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 os.environ.update({
     "ENVIRONMENT": "development",
@@ -38,6 +38,19 @@ class PayChaseIntegrationTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.client.__exit__(None, None, None)
+
+    def test_postgres_command_without_rows_does_not_fetch(self):
+        connection = Mock()
+        connection.execute.return_value.description = None
+
+        with patch.object(paychase, "USE_POSTGRES", True), \
+                patch.object(paychase, "db", return_value=connection):
+            self.assertEqual(paychase.q("CREATE TABLE example (id INTEGER)"), [])
+
+        connection.execute.return_value.fetchall.assert_not_called()
+        connection.execute.return_value.fetchone.assert_not_called()
+        connection.commit.assert_called_once()
+        connection.close.assert_called_once()
 
     def setUp(self):
         paychase.q("DELETE FROM invoices")

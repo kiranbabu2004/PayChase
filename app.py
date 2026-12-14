@@ -107,7 +107,10 @@ def q(sql, args=(), one=False):
     try:
         statement = sql.replace("?", "%s") if USE_POSTGRES else sql
         cur = c.execute(statement, args)
-        rows = cur.fetchone() if one else cur.fetchall()
+        if cur.description is None:
+            rows = None if one else []
+        else:
+            rows = cur.fetchone() if one else cur.fetchall()
         c.commit()
         return rows
     finally:
